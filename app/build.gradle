@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub numbers its builds, so each one it publishes gets a higher version.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace = 'io.github.faheemkamal.headphonebattery'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'io.github.faheemkamal.headphonebattery'
+        minSdk = 36
+        targetSdk = 36
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
+    }
+
+    buildTypes {
+        release {
+            // The build machine's own debug key: enough to install the APK by hand.
+            signingConfig = signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

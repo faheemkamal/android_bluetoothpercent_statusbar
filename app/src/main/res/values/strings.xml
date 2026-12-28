@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Headphone Battery</string>
+    <string name="channel_name">Headphone battery level</string>
+
+    <!-- The device name, then its level. For example "WH-1000XM5: 82%". -->
+    <string name="device_with_level">%1$s: %2$d%%</string>
+    <string name="device_without_level">%1$s: no level</string>
+    <string name="percent">%1$d%%</string>
+
+    <string name="permissions_needed">Two permissions needed</string>
+    <string name="permissions_needed_detail">Nearby devices lets the app read your headphones\' battery level. Notifications lets it put that number in the status bar.</string>
+    <string name="allow">Allow access</string>
+
+    <string name="none_connected">No headphones connected</string>
+    <string name="none_connected_detail">Connect them and their battery level appears here and in the status bar. You can close this app; it keeps working.</string>
+    <string name="level_shown_detail">Shown in your status bar. If several devices are connected, you see the lowest level.</string>
+    <string name="no_level_detail">No battery level yet. It can take a few seconds after connecting, and some headphones never report one to Android.</string>
+
+    <string name="chip">Show as a chip</string>
+    <string name="chip_detail" formatted="false">Shows the level as 82% in a chip beside the clock, instead of a plain number. The chip is hidden while this app is open.</string>
+
+    <string name="unused">Keep it working</string>
+    <string name="unused_detail">Android pauses apps you haven\'t opened for a few months. Open App info and turn off the switch for unused apps.</string>
+    <string name="open_app_info">Open App info</string>
+
+    <string name="not_showing">Nothing in the status bar?</string>
+    <string name="not_showing_detail">Go to Settings > Notifications > Status bar and check that notification icons aren\'t set to None.</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Headband -->
+    <path
+        android:pathData="M4,14v-2a8,8 0,0 1,16 0v2"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF" />
+
+    <!-- Left and right ear cups -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,14h4a1,1 0,0 1,1 1v5a1,1 0,0 1,-1 1h-2a2,2 0,0 1,-2 -2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,14h-4a1,1 0,0 0,-1 1v5a1,1 0,0 0,1 1h2a2,2 0,0 0,2 -2z" />
+</vector>
