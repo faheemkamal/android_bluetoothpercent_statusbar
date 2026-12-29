@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- No event types and no window content: the service can only draw the circle. -->
-<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityFeedbackType="feedbackVisual"
-    android:canRetrieveWindowContent="false"
-    android:description="@string/circle_service_detail"
-    android:settingsActivity="io.github.faheemkamal.headphonebattery.MainActivity" />

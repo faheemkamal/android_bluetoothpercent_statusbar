@@ -59,7 +59,8 @@ public final class MainActivity extends Activity {
         findViewById(R.id.open_app_info).setOnClickListener(view -> openAppInfo());
         findViewById(R.id.circle_app_info).setOnClickListener(view -> openAppInfo());
         findViewById(R.id.circle_turn_on).setOnClickListener(view ->
-                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.fromParts("package", getPackageName(), null))));
         setUpSlider(findViewById(R.id.circle_slider));
 
         Switch chip = findViewById(R.id.chip);
@@ -77,12 +78,12 @@ public final class MainActivity extends Activity {
     private void setUpSlider(SeekBar slider) {
         int max = getResources().getConfiguration().screenWidthDp;
         slider.setMax(max);
-        slider.setProgress(max - CircleService.offset(this));
+        slider.setProgress(max - Circle.offset(this));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 if (fromUser) {
-                    CircleService.setOffset(MainActivity.this, max - progress);
+                    Circle.setOffset(MainActivity.this, max - progress);
                 }
             }
 
@@ -102,13 +103,11 @@ public final class MainActivity extends Activity {
         filter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
         // Exported because these come from Android's Bluetooth app, not from the system itself.
         registerReceiver(changes, filter, Context.RECEIVER_EXPORTED);
-        CircleService.setListener(this::refresh);
         refresh();
     }
 
     @Override
     protected void onStop() {
-        CircleService.setListener(null);
         unregisterReceiver(changes);
         super.onStop();
     }
@@ -136,7 +135,7 @@ public final class MainActivity extends Activity {
         options.setVisibility(
                 isGranted(Manifest.permission.BLUETOOTH_CONNECT) ? View.VISIBLE : View.GONE);
         boolean chip = BatteryNotification.isChipOn(this);
-        boolean circle = CircleService.isRunning();
+        boolean circle = Circle.isAllowed(this);
         circleSetup.setVisibility(!chip && !circle ? View.VISIBLE : View.GONE);
         circlePosition.setVisibility(!chip && circle ? View.VISIBLE : View.GONE);
         chipHelp.setVisibility(chip ? View.VISIBLE : View.GONE);

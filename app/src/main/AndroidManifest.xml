@@ -6,6 +6,10 @@
     <!-- Show the chip, if that setting is on. The circle needs no notification. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Draw the circle, and keep it there while headphones are connected. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Show the level again when the phone restarts with headphones connected. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -41,18 +45,10 @@
             </intent-filter>
         </receiver>
 
-        <!-- Draws the circle. Only Android can start it, once it is turned on in Settings. -->
+        <!-- Keeps the circle on the screen while headphones are connected. -->
         <service
-            android:name=".CircleService"
-            android:exported="true"
-            android:label="@string/circle_service"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/circle_service" />
-        </service>
+            android:name=".KeepRunning"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
     </application>
 </manifest>

@@ -41,7 +41,7 @@ final class BatteryNotification {
         known.removeIf(headphone -> headphone.level == Headphone.UNKNOWN);
         if (known.isEmpty()) {
             manager.cancel(ID);
-            CircleService.show(Headphone.UNKNOWN);
+            hideCircle(context);
             return;
         }
         known.sort(Comparator.comparingInt(headphone -> headphone.level));
@@ -49,10 +49,13 @@ final class BatteryNotification {
 
         if (!isChipOn(context)) {
             manager.cancel(ID);
-            CircleService.show(lowest.level);
+            Circle.show(context, lowest.level);
+            if (Circle.isAllowed(context)) {
+                KeepRunning.start(context);
+            }
             return;
         }
-        CircleService.show(Headphone.UNKNOWN);
+        hideCircle(context);
 
         Notification.Builder builder = new Notification.Builder(context, CHANNEL)
                 .setContentTitle(lowest.describe(context))
@@ -85,6 +88,21 @@ final class BatteryNotification {
 
         manager.createNotificationChannel(channel(context));
         manager.notify(ID, builder.build());
+    }
+
+    private static void hideCircle(Context context) {
+        Circle.show(context, Headphone.UNKNOWN);
+        KeepRunning.stop(context);
+    }
+
+    /** The notification that {@link KeepRunning} must have, though Android doesn't show it. */
+    static Notification forService(Context context) {
+        context.getSystemService(NotificationManager.class)
+                .createNotificationChannel(channel(context));
+        return new Notification.Builder(context, CHANNEL)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setSmallIcon(R.drawable.ic_headphones)
+                .build();
     }
 
     static boolean isChipOn(Context context) {
