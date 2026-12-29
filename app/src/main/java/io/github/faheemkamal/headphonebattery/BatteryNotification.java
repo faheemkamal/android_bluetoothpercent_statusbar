@@ -21,12 +21,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.StringJoiner;
 
-/** The notification whose icon is the battery level in the status bar. */
+/** Shows the level: as the circle, or as a notification with a chip if that setting is on. */
 final class BatteryNotification {
 
     private static final int ID = 1;
     private static final String CHANNEL = "battery";
-    private static final String SETTINGS = "settings";
+    static final String SETTINGS = "settings";
     private static final String CHIP = "chip";
 
     /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING, which is newer than the SDK used here. */
@@ -41,10 +41,18 @@ final class BatteryNotification {
         known.removeIf(headphone -> headphone.level == Headphone.UNKNOWN);
         if (known.isEmpty()) {
             manager.cancel(ID);
+            CircleService.show(Headphone.UNKNOWN);
             return;
         }
         known.sort(Comparator.comparingInt(headphone -> headphone.level));
         Headphone lowest = known.get(0);
+
+        if (!isChipOn(context)) {
+            manager.cancel(ID);
+            CircleService.show(lowest.level);
+            return;
+        }
+        CircleService.show(Headphone.UNKNOWN);
 
         Notification.Builder builder = new Notification.Builder(context, CHANNEL)
                 .setContentTitle(lowest.describe(context))
@@ -65,13 +73,13 @@ final class BatteryNotification {
             builder.setContentText(others.toString());
         }
 
-        if (isChipOn(context) && manager.canPostPromotedNotifications()) {
+        if (manager.canPostPromotedNotifications()) {
             Bundle request = new Bundle();
             request.putBoolean(REQUEST_CHIP, true);
             builder.addExtras(request)
                     .setShortCriticalText(context.getString(R.string.percent, lowest.level))
                     .setSmallIcon(R.drawable.ic_headphones);
-        } else {
+        } else { // Chips are turned off for this app in Settings.
             builder.setSmallIcon(numberIcon(context, lowest.level));
         }
 

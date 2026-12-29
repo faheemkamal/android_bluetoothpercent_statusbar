@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- The battery ring: a faint full circle, then three quarters of it filled -->
+    <path
+        android:pathData="M54,25a29,29 0,1 1,0 58a29,29 0,1 1,0 -58"
+        android:strokeWidth="6"
+        android:strokeColor="#40FFFFFF" />
+    <path
+        android:pathData="M54,25a29,29 0,1 1,-29 29"
+        android:strokeWidth="6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Headphones -->
+    <path
+        android:pathData="M41.5,57v-3.5a12.5,12.5 0,0 1,25 0v3.5"
+        android:strokeWidth="3.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42.7,55h2.6a2.7,2.7 0,0 1,2.7 2.7v7.6a2.7,2.7 0,0 1,-2.7 2.7h-1.1a4.5,4.5 0,0 1,-4.5 -4.5v-5.5a3,3 0,0 1,3 -3z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M65.3,55h-2.6a2.7,2.7 0,0 0,-2.7 2.7v7.6a2.7,2.7 0,0 0,2.7 2.7h1.1a4.5,4.5 0,0 0,4.5 -4.5v-5.5a3,3 0,0 0,-3 -3z" />
+</vector>

@@ -8,17 +8,28 @@
     <string name="device_without_level">%1$s: no level</string>
     <string name="percent">%1$d%%</string>
 
-    <string name="permissions_needed">Two permissions needed</string>
-    <string name="permissions_needed_detail">Nearby devices lets the app read your headphones\' battery level. Notifications lets it put that number in the status bar.</string>
+    <string name="permissions_needed">Permission needed</string>
+    <string name="permissions_needed_detail">Nearby devices lets the app read your headphones\' battery level.</string>
+    <string name="permissions_needed_chip_detail">Nearby devices lets the app read your headphones\' battery level. Notifications lets it show the chip.</string>
     <string name="allow">Allow access</string>
 
     <string name="none_connected">No headphones connected</string>
     <string name="none_connected_detail">Connect them and their battery level appears here and in the status bar. You can close this app; it keeps working.</string>
     <string name="level_shown_detail">Shown in your status bar. If several devices are connected, you see the lowest level.</string>
+    <string name="circle_off_detail">To see it in your status bar, turn on the circle below.</string>
     <string name="no_level_detail">No battery level yet. It can take a few seconds after connecting, and some headphones never report one to Android.</string>
 
+    <string name="circle_service">Headphone battery circle</string>
+    <string name="circle_service_detail">Draws your headphones\' battery level as a circle at the right of the status bar. It can\'t read your screen or what you type.</string>
+    <string name="circle_setup">Turn on the circle</string>
+    <string name="circle_setup_detail">Android only lets an accessibility service draw on the status bar without a notification. In the list that opens, tap Headphone battery circle and turn it on. It can\'t read your screen or what you type.</string>
+    <string name="circle_turn_on">Open Accessibility</string>
+    <string name="circle_restricted">If Android says the setting is restricted: open App info, tap the three dots at the top, choose Allow restricted settings, then try again.</string>
+    <string name="circle_position">Circle position</string>
+    <string name="circle_position_detail">With your headphones connected, slide until the circle sits just left of your other icons.</string>
+
     <string name="chip">Show as a chip</string>
-    <string name="chip_detail" formatted="false">Shows the level as 82% in a chip beside the clock, instead of a plain number. The chip is hidden while this app is open.</string>
+    <string name="chip_detail" formatted="false">Shows the level as 82% in a chip beside the clock, instead of the circle. This adds a notification, and the chip is hidden while this app is open.</string>
 
     <string name="unused">Keep it working</string>
     <string name="unused_detail">Android pauses apps you haven\'t opened for a few months. Open App info and turn off the switch for unused apps.</string>

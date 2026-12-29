@@ -3,9 +3,8 @@
 
     <!-- Read the battery level of connected headphones ("Nearby devices"). -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Put the level in the status bar. -->
+    <!-- Show the chip, if that setting is on. The circle needs no notification. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Put it there as a chip, if that setting is on. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- Show the level again when the phone restarts with headphones connected. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -41,5 +40,19 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- Draws the circle. Only Android can start it, once it is turned on in Settings. -->
+        <service
+            android:name=".CircleService"
+            android:exported="true"
+            android:label="@string/circle_service"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/circle_service" />
+        </service>
     </application>
 </manifest>
