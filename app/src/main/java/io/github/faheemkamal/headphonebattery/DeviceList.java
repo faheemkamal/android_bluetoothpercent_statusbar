@@ -4,8 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * The devices to show. Audio devices are on the list from the start and others are not. This only
- * remembers, by address, which ones were added or removed by hand.
+ * The devices to show. Audio devices are switched on from the start and others are not. This only
+ * remembers, by address, which ones were switched by hand.
  */
 final class DeviceList {
 
@@ -15,12 +15,8 @@ final class DeviceList {
         return choices(context).getBoolean(address, isAudio);
     }
 
-    static void add(Context context, String address) {
-        choices(context).edit().putBoolean(address, true).apply();
-    }
-
-    static void remove(Context context, String address) {
-        choices(context).edit().putBoolean(address, false).apply();
+    static void set(Context context, String address, boolean on) {
+        choices(context).edit().putBoolean(address, on).apply();
     }
 
     private static SharedPreferences choices(Context context) {

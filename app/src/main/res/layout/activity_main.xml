@@ -79,13 +79,6 @@
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="16sp" />
 
-            <Button
-                android:id="@+id/add_device"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/add_device" />
-
             <Switch
                 android:id="@+id/chip"
                 android:layout_width="match_parent"

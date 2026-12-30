@@ -19,24 +19,27 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/** A paired Bluetooth device: usually headphones, but any device can be added to the list. */
+/** A paired Bluetooth device: usually headphones, but any device can be switched on. */
 @SuppressLint("MissingPermission") // findPaired() checks for the permission first.
 final class Headphone {
 
     /** The level of a device that doesn't report its battery to Android. */
     static final int UNKNOWN = -1;
 
+    private static final ParcelUuid LE_AUDIO =
+            ParcelUuid.fromString("00001850-0000-1000-8000-00805f9b34fb");
+
     private static final List<ParcelUuid> AUDIO_SERVICES = Arrays.asList(
             ParcelUuid.fromString("0000110b-0000-1000-8000-00805f9b34fb"), // Stereo audio
             ParcelUuid.fromString("0000111e-0000-1000-8000-00805f9b34fb"), // Hands-free calls
-            ParcelUuid.fromString("00001850-0000-1000-8000-00805f9b34fb"), // LE Audio
+            LE_AUDIO,
             ParcelUuid.fromString("0000fdf0-0000-1000-8000-00805f9b34fb")); // Hearing aids
 
     final String address;
     final String name;
     final boolean connected;
 
-    /** Whether this device is on the list of devices to show. */
+    /** Whether this device is switched on in the app. */
     final boolean listed;
 
     /** 0 to 100, or {@link #UNKNOWN}. */
@@ -45,7 +48,8 @@ final class Headphone {
     private Headphone(Context context, BluetoothDevice device) {
         address = device.getAddress();
         name = nameOf(device);
-        connected = Boolean.TRUE.equals(call(device, "isConnected"));
+        connected = Boolean.TRUE.equals(call(device, "isConnected"))
+                && !Disconnected.contains(context, address);
         listed = DeviceList.contains(context, address, isAudio(device));
         level = connected ? levelOf(device) : UNKNOWN;
     }
@@ -95,6 +99,11 @@ final class Headphone {
         // Some LE earbuds and hearing aids state no type, so go by the services they offer.
         ParcelUuid[] services = device.getUuids();
         return services != null && !Collections.disjoint(Arrays.asList(services), AUDIO_SERVICES);
+    }
+
+    static boolean hasLeAudio(BluetoothDevice device) {
+        ParcelUuid[] services = device.getUuids();
+        return services != null && Arrays.asList(services).contains(LE_AUDIO);
     }
 
     private static String nameOf(BluetoothDevice device) {

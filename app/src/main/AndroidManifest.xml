@@ -29,13 +29,14 @@
             </intent-filter>
         </activity>
 
-        <!-- Exported because the Bluetooth events come from Android's Bluetooth app. All four are
+        <!-- Exported because the Bluetooth events come from Android's Bluetooth app. All five are
              protected broadcasts, so other apps can't send them. -->
         <receiver
             android:name=".BatteryReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" />
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
