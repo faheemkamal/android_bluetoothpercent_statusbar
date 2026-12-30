@@ -103,7 +103,7 @@ final class BatteryNotification {
     }
 
     /**
-     * Draws the level as a ring that empties clockwise as the battery does. Android colors the
+     * Draws the level as a ring, clockwise from the top, that empties as the battery does. Android colors the
      * icon black or white to suit the status bar, and keeps the empty part fainter.
      */
     private static Icon circleIcon(Context context, int level) {
