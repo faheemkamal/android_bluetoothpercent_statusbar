@@ -1,5 +1,6 @@
 package io.github.faheemkamal.headphonebattery;
 
+import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -26,7 +27,8 @@ public final class BatteryReceiver extends BroadcastReceiver {
         } else if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(action)
                 || BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(action)) {
             Disconnected.note(context, intent);
-        } else if (!BATTERY_LEVEL_CHANGED.equals(action)) {
+        } else if (!BATTERY_LEVEL_CHANGED.equals(action)
+                && !BluetoothAdapter.ACTION_STATE_CHANGED.equals(action)) {
             return;
         }
         BatteryNotification.update(context, Headphone.findConnected(context));

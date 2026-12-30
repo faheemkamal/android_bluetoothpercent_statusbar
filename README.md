@@ -2,7 +2,7 @@
 
 Shows the battery level of your Bluetooth headphones as a circle at the left of the Android status bar, with your other notification icons. The circle empties as the battery does.
 
-- It works while the app is closed. Android wakes it when the level changes, so it doesn't run all the time.
+- It works while the app is closed. Android starts it when a device connects, and it stops when the last one disconnects.
 - You choose which Bluetooth devices count, under **Devices to show** in the app.
 - It can show **82%** in a chip beside the clock instead. Turn on **Show as a chip** in the app.
 - It has no ads and no internet permission.
@@ -32,6 +32,7 @@ Each build is signed with a new key, so uninstall the old version before you ins
 | File | What it does |
 | --- | --- |
 | `BatteryReceiver` | Android starts it when a battery level changes or a device connects or disconnects. |
+| `BatteryService` | Keeps the app running while a device is connected, so the icon goes away afterwards. |
 | `Headphone` | Finds the paired devices and reads their levels. |
 | `Disconnected` | Remembers which devices Android said have disconnected. |
 | `DeviceList` | Remembers which devices you switched on or off. |
