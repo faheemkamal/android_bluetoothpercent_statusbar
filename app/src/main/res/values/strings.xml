@@ -12,10 +12,21 @@
     <string name="permissions_needed_detail">Nearby devices lets the app read your headphones\' battery level. Notifications lets it show that level in the status bar.</string>
     <string name="allow">Allow access</string>
 
-    <string name="none_connected">No headphones connected</string>
-    <string name="none_connected_detail">Connect them and their battery level appears here and in the status bar. You can close this app; it keeps working.</string>
+    <string name="none_connected">Nothing connected</string>
+    <string name="none_connected_detail">Connect a device from your list and its battery level appears here and in the status bar. You can close this app; it keeps working.</string>
     <string name="level_shown_detail">Shown in your status bar. If several devices are connected, you see the lowest level.</string>
     <string name="no_level_detail">No battery level yet. It can take a few seconds after connecting, and some headphones never report one to Android.</string>
+
+    <string name="devices">Devices to show</string>
+    <string name="devices_detail">Headphones and speakers you pair are added by themselves. If several are connected, the circle shows the lowest level and the notification lists them all.</string>
+    <string name="no_devices">No devices on the list</string>
+    <string name="not_connected">Not connected</string>
+    <string name="connected_without_level">Connected, no level</string>
+    <string name="remove">Remove</string>
+    <string name="remove_device">Remove %1$s</string>
+    <string name="add_device">Add a device</string>
+    <string name="none_to_add">Every paired device is already on the list. If one is missing, check that Bluetooth is on and the device is paired.</string>
+    <string name="pair_new">Bluetooth settings</string>
 
     <string name="chip">Show as a chip</string>
     <string name="chip_detail" formatted="false">Shows the level as 82% in a chip beside the clock, instead of the circle. The chip is hidden while this app is open.</string>

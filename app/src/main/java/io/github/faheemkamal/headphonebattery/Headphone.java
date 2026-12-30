@@ -15,11 +15,12 @@ import android.util.Log;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/** A connected Bluetooth audio device and its battery level. */
-@SuppressLint("MissingPermission") // findConnected() checks for the permission first.
+/** A paired Bluetooth device: usually headphones, but any device can be added to the list. */
+@SuppressLint("MissingPermission") // findPaired() checks for the permission first.
 final class Headphone {
 
     /** The level of a device that doesn't report its battery to Android. */
@@ -31,36 +32,50 @@ final class Headphone {
             ParcelUuid.fromString("00001850-0000-1000-8000-00805f9b34fb"), // LE Audio
             ParcelUuid.fromString("0000fdf0-0000-1000-8000-00805f9b34fb")); // Hearing aids
 
+    final String address;
     final String name;
+    final boolean connected;
+
+    /** Whether this device is on the list of devices to show. */
+    final boolean listed;
 
     /** 0 to 100, or {@link #UNKNOWN}. */
     final int level;
 
-    private Headphone(String name, int level) {
-        this.name = name;
-        this.level = level;
+    private Headphone(Context context, BluetoothDevice device) {
+        address = device.getAddress();
+        name = nameOf(device);
+        connected = Boolean.TRUE.equals(call(device, "isConnected"));
+        listed = DeviceList.contains(context, address, isAudio(device));
+        level = connected ? levelOf(device) : UNKNOWN;
     }
 
-    /** Lists the audio devices connected right now. Empty without the Nearby devices permission. */
+    /** Lists the devices to show that are connected right now. */
     static List<Headphone> findConnected(Context context) {
-        List<Headphone> connected = new ArrayList<>();
+        List<Headphone> found = findPaired(context);
+        found.removeIf(headphone -> !headphone.connected || !headphone.listed);
+        return found;
+    }
+
+    /** Lists every paired device by name. Empty without the Nearby devices permission. */
+    static List<Headphone> findPaired(Context context) {
+        List<Headphone> found = new ArrayList<>();
         BluetoothManager manager = context.getSystemService(BluetoothManager.class);
         BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
         if (adapter == null
                 || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
                         != PackageManager.PERMISSION_GRANTED) {
-            return connected;
+            return found;
         }
         Set<BluetoothDevice> paired = adapter.getBondedDevices();
         if (paired == null) {
-            return connected;
+            return found;
         }
         for (BluetoothDevice device : paired) {
-            if (Boolean.TRUE.equals(call(device, "isConnected")) && isAudio(device)) {
-                connected.add(new Headphone(nameOf(device), levelOf(device)));
-            }
+            found.add(new Headphone(context, device));
         }
-        return connected;
+        found.sort(Comparator.comparing(headphone -> headphone.name, String.CASE_INSENSITIVE_ORDER));
+        return found;
     }
 
     /** For example "WH-1000XM5: 82%". */

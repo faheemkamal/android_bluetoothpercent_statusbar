@@ -2,6 +2,7 @@ package io.github.faheemkamal.headphonebattery;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -13,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -40,6 +42,8 @@ public final class MainActivity extends Activity {
     private View allow;
     private View options;
     private View unused;
+    private ViewGroup devices;
+    private View noDevices;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,10 +54,14 @@ public final class MainActivity extends Activity {
         allow = findViewById(R.id.allow);
         options = findViewById(R.id.options);
         unused = findViewById(R.id.unused);
+        devices = findViewById(R.id.devices);
+        noDevices = findViewById(R.id.no_devices);
         keepClearOfSystemBars(findViewById(R.id.content));
 
         allow.setOnClickListener(view -> requestPermissions(PERMISSIONS, 0));
         findViewById(R.id.open_app_info).setOnClickListener(view -> openAppInfo());
+
+        findViewById(R.id.add_device).setOnClickListener(view -> chooseDevice());
 
         Switch chip = findViewById(R.id.chip);
         chip.setChecked(BatteryNotification.isChipOn(this));
@@ -98,6 +106,8 @@ public final class MainActivity extends Activity {
         List<Headphone> connected = Headphone.findConnected(this);
         BatteryNotification.update(this, connected);
 
+        showDevices();
+
         boolean allowed = hasPermissions();
         allow.setVisibility(allowed ? View.GONE : View.VISIBLE);
         options.setVisibility(allowed ? View.VISIBLE : View.GONE);
@@ -120,6 +130,51 @@ public final class MainActivity extends Activity {
             status.setText(lines.toString());
             detail.setText(anyLevel ? R.string.level_shown_detail : R.string.no_level_detail);
         }
+    }
+
+    /** Fills the list of devices to show, each with a button to remove it. */
+    private void showDevices() {
+        devices.removeAllViews();
+        for (Headphone device : Headphone.findPaired(this)) {
+            if (!device.listed) {
+                continue;
+            }
+            View row = getLayoutInflater().inflate(R.layout.device, devices, false);
+            row.<TextView>findViewById(R.id.device_name).setText(device.name);
+            row.<TextView>findViewById(R.id.device_state).setText(
+                    !device.connected ? getString(R.string.not_connected)
+                    : device.level == Headphone.UNKNOWN ? getString(R.string.connected_without_level)
+                    : getString(R.string.percent, device.level));
+            View remove = row.findViewById(R.id.device_remove);
+            remove.setContentDescription(getString(R.string.remove_device, device.name));
+            remove.setOnClickListener(view -> {
+                DeviceList.remove(this, device.address);
+                refresh();
+            });
+            devices.addView(row);
+        }
+        noDevices.setVisibility(devices.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Offers the paired devices that aren't on the list. */
+    private void chooseDevice() {
+        List<Headphone> others = Headphone.findPaired(this);
+        others.removeIf(device -> device.listed);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.add_device)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setNeutralButton(R.string.pair_new, (view, which) ->
+                        startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
+        if (others.isEmpty()) {
+            dialog.setMessage(R.string.none_to_add);
+        } else {
+            String[] names = others.stream().map(device -> device.name).toArray(String[]::new);
+            dialog.setItems(names, (view, which) -> {
+                DeviceList.add(this, others.get(which).address);
+                refresh();
+            });
+        }
+        dialog.show();
     }
 
     private boolean hasPermissions() {
