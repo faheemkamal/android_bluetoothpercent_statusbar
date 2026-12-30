@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -28,10 +29,15 @@ public final class MainActivity extends Activity {
             Manifest.permission.POST_NOTIFICATIONS,
     };
 
+    private final Runnable refresh = this::refresh;
+
     private final BroadcastReceiver changes = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            Disconnected.note(context, intent);
             refresh();
+            status.removeCallbacks(refresh);
+            status.postDelayed(refresh, BatteryReceiver.SETTLE_MILLIS);
         }
     };
 
@@ -40,6 +46,8 @@ public final class MainActivity extends Activity {
     private View allow;
     private View options;
     private View unused;
+    private ViewGroup devices;
+    private View noDevices;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,6 +58,8 @@ public final class MainActivity extends Activity {
         allow = findViewById(R.id.allow);
         options = findViewById(R.id.options);
         unused = findViewById(R.id.unused);
+        devices = findViewById(R.id.devices);
+        noDevices = findViewById(R.id.no_devices);
         keepClearOfSystemBars(findViewById(R.id.content));
 
         allow.setOnClickListener(view -> requestPermissions(PERMISSIONS, 0));
@@ -77,6 +87,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStop() {
         unregisterReceiver(changes);
+        status.removeCallbacks(refresh);
         super.onStop();
     }
 
@@ -97,6 +108,8 @@ public final class MainActivity extends Activity {
     private void refresh() {
         List<Headphone> connected = Headphone.findConnected(this);
         BatteryNotification.update(this, connected);
+
+        showDevices();
 
         boolean allowed = hasPermissions();
         allow.setVisibility(allowed ? View.GONE : View.VISIBLE);
@@ -120,6 +133,27 @@ public final class MainActivity extends Activity {
             status.setText(lines.toString());
             detail.setText(anyLevel ? R.string.level_shown_detail : R.string.no_level_detail);
         }
+    }
+
+    /** Lists every paired device, each with a switch to show it or not. */
+    private void showDevices() {
+        devices.removeAllViews();
+        for (Headphone device : Headphone.findPaired(this)) {
+            View row = getLayoutInflater().inflate(R.layout.device, devices, false);
+            Switch name = row.findViewById(R.id.device_switch);
+            name.setText(device.name);
+            name.setChecked(device.listed);
+            name.setOnCheckedChangeListener((view, on) -> {
+                DeviceList.set(this, device.address, on);
+                view.post(refresh); // Not right now, because this replaces the switch.
+            });
+            row.<TextView>findViewById(R.id.device_state).setText(
+                    !device.connected ? getString(R.string.not_connected)
+                    : device.level == Headphone.UNKNOWN ? getString(R.string.connected_without_level)
+                    : getString(R.string.percent, device.level));
+            devices.addView(row);
+        }
+        noDevices.setVisibility(devices.getChildCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
     private boolean hasPermissions() {
