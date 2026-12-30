@@ -18,6 +18,16 @@ final class Disconnected {
         return addresses(context).contains(address);
     }
 
+    /** Whether the message is too old to be about a disconnection that is still going on. */
+    static boolean isOld(Context context, String address) {
+        long age = System.currentTimeMillis() - addresses(context).getLong(address, 0);
+        return age < 0 || age > 10_000;
+    }
+
+    static void forget(Context context, String address) {
+        addresses(context).edit().remove(address).apply();
+    }
+
     /** Takes note of a connection message. Other messages change nothing. */
     static void note(Context context, Intent intent) {
         BluetoothDevice device =
@@ -28,10 +38,11 @@ final class Disconnected {
             return;
         }
         if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(intent.getAction())) {
-            addresses(context).edit().remove(device.getAddress()).apply();
+            forget(context, device.getAddress());
         } else if (BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(intent.getAction())
                 && !Headphone.hasLeAudio(device)) { // LE Audio plays on without the main link.
-            addresses(context).edit().putBoolean(device.getAddress(), true).apply();
+            addresses(context).edit()
+                    .putLong(device.getAddress(), System.currentTimeMillis()).apply();
         }
     }
 

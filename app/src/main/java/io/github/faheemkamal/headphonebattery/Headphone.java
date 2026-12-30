@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothClass.Device.Major;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.ParcelUuid;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -35,6 +37,10 @@ final class Headphone {
             LE_AUDIO,
             ParcelUuid.fromString("0000fdf0-0000-1000-8000-00805f9b34fb")); // Hearing aids
 
+    private static final int[] AUDIO_PROFILES = {
+            BluetoothProfile.A2DP, BluetoothProfile.HEADSET,
+            BluetoothProfile.HEARING_AID, BluetoothProfile.LE_AUDIO};
+
     final String address;
     final String name;
     final boolean connected;
@@ -45,11 +51,10 @@ final class Headphone {
     /** 0 to 100, or {@link #UNKNOWN}. */
     final int level;
 
-    private Headphone(Context context, BluetoothDevice device) {
+    private Headphone(Context context, BluetoothDevice device, boolean connected) {
         address = device.getAddress();
         name = nameOf(device);
-        connected = Boolean.TRUE.equals(call(device, "isConnected"))
-                && !Disconnected.contains(context, address);
+        this.connected = connected;
         listed = DeviceList.contains(context, address, isAudio(device));
         level = connected ? levelOf(device) : UNKNOWN;
     }
@@ -75,11 +80,46 @@ final class Headphone {
         if (paired == null) {
             return found;
         }
+        Set<BluetoothDevice> connected = connectedAmong(context, adapter, paired);
         for (BluetoothDevice device : paired) {
-            found.add(new Headphone(context, device));
+            found.add(new Headphone(context, device, connected.contains(device)));
         }
         found.sort(Comparator.comparing(headphone -> headphone.name, String.CASE_INSENSITIVE_ORDER));
         return found;
+    }
+
+    /** Android's own answer alone can be wrong for headphones. {@link Disconnected} says why. */
+    private static Set<BluetoothDevice> connectedAmong(
+            Context context, BluetoothAdapter adapter, Set<BluetoothDevice> paired) {
+        boolean anyAudio = false;
+        for (int profile : AUDIO_PROFILES) {
+            anyAudio |=
+                    adapter.getProfileConnectionState(profile) == BluetoothAdapter.STATE_CONNECTED;
+        }
+        Set<BluetoothDevice> connected = new HashSet<>();
+        Set<BluetoothDevice> doubtful = new HashSet<>();
+        boolean audioFound = false;
+        for (BluetoothDevice device : paired) {
+            boolean audio = isAudio(device);
+            if (!Boolean.TRUE.equals(call(device, "isConnected")) || (audio && !anyAudio)) {
+                continue;
+            }
+            if (Disconnected.contains(context, device.getAddress())) {
+                doubtful.add(device);
+            } else {
+                connected.add(device);
+                audioFound |= audio;
+            }
+        }
+        // Audio is connected but every candidate is said to be gone, so a message was missed.
+        for (BluetoothDevice device : doubtful) {
+            if (!audioFound && isAudio(device)
+                    && Disconnected.isOld(context, device.getAddress())) {
+                Disconnected.forget(context, device.getAddress());
+                connected.add(device);
+            }
+        }
+        return connected;
     }
 
     /** For example "WH-1000XM5: 82%". */

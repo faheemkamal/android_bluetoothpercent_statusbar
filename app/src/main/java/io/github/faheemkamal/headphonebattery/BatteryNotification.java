@@ -22,7 +22,7 @@ import java.util.StringJoiner;
 /** The notification whose icon shows the battery level as a circle in the status bar. */
 final class BatteryNotification {
 
-    private static final int ID = 1;
+    static final int ID = 1;
     private static final String CHANNEL = "battery";
     private static final String SETTINGS = "settings";
     private static final String CHIP = "chip";
@@ -30,16 +30,45 @@ final class BatteryNotification {
     /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING, which is newer than the SDK used here. */
     private static final String REQUEST_CHIP = "android.requestPromotedOngoing";
 
+    /** What the notification said last, or null. */
+    private static String shown;
+
     private BatteryNotification() {}
 
     /** Shows the lowest known level among the connected headphones, or nothing if there is none. */
     static void update(Context context, List<Headphone> connected) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
+        Notification notification = build(context, connected);
+        shown = notification == null ? null : describe(notification);
+        if (notification == null) {
+            BatteryService.stop();
+            manager.cancel(ID);
+            return;
+        }
+        manager.notify(ID, notification);
+        BatteryService.start(context);
+    }
+
+    /** Leaves the notification alone if it is right, so it doesn't return after a swipe. */
+    static void updateIfChanged(Context context, List<Headphone> connected) {
+        Notification notification = build(context, connected);
+        if (notification == null || !describe(notification).equals(shown)) {
+            update(context, connected);
+        }
+    }
+
+    private static String describe(Notification notification) {
+        return notification.extras.getString(Notification.EXTRA_TITLE)
+                + "\n" + notification.extras.getString(Notification.EXTRA_TEXT);
+    }
+
+    /** The notification for these devices, or null if none has a known level. */
+    static Notification build(Context context, List<Headphone> connected) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
         List<Headphone> known = new ArrayList<>(connected);
         known.removeIf(headphone -> headphone.level == Headphone.UNKNOWN);
         if (known.isEmpty()) {
-            manager.cancel(ID);
-            return;
+            return null;
         }
         known.sort(Comparator.comparingInt(headphone -> headphone.level));
         Headphone lowest = known.get(0);
@@ -53,7 +82,8 @@ final class BatteryNotification {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
-                .setLocalOnly(true);
+                .setLocalOnly(true)
+                .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
 
         if (known.size() > 1) {
             StringJoiner others = new StringJoiner(", ");
@@ -74,7 +104,17 @@ final class BatteryNotification {
         }
 
         manager.createNotificationChannel(channel(context));
-        manager.notify(ID, builder.build());
+        return builder.build();
+    }
+
+    /** For a moment, when the service must show something but the devices have just gone. */
+    static Notification empty(Context context) {
+        context.getSystemService(NotificationManager.class)
+                .createNotificationChannel(channel(context));
+        return new Notification.Builder(context, CHANNEL)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setSmallIcon(R.drawable.ic_headphones)
+                .build();
     }
 
     static boolean isChipOn(Context context) {
